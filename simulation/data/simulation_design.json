@@ -1,0 +1,52 @@
+{
+  "generated_utc": "2026-12-18T05:17:20Z",
+  "seed": 20261218,
+  "global_time_start": 0.0,
+  "global_time_end": 100.0,
+  "time_unit": "relative global time units (0 oldest, 100 youngest); not Ma",
+  "depth_unit": "local depth unit (1 per sampled horizon; increases upward)",
+  "n_species_pool": 56,
+  "n_sections_planned": 5,
+  "n_rows_raw": 1417,
+  "n_rows_potential": 2068,
+  "n_sections_with_occurrences": 5,
+  "n_species_with_any_occurrence": 56,
+  "overall_empirical_detection_rate": 0.685203,
+  "section_sampling": [
+    {
+      "section_id": "SIM_S1",
+      "n_horizons": 32,
+      "potential_occurrences": 388,
+      "sampled_occurrences": 289,
+      "empirical_detection_rate": 0.7448453608247423
+    },
+    {
+      "section_id": "SIM_S2",
+      "n_horizons": 35,
+      "potential_occurrences": 467,
+      "sampled_occurrences": 315,
+      "empirical_detection_rate": 0.6745182012847966
+    },
+    {
+      "section_id": "SIM_S3",
+      "n_horizons": 36,
+      "potential_occurrences": 396,
+      "sampled_occurrences": 283,
+      "empirical_detection_rate": 0.7146464646464646
+    },
+    {
+      "section_id": "SIM_S4",
+      "n_horizons": 34,
+      "potential_occurrences": 452,
+      "sampled_occurrences": 292,
+      "empirical_detection_rate": 0.6460176991150443
+    },
+    {
+      "section_id": "SIM_S5",
+      "n_horizons": 35,
+      "potential_occurrences": 365,
+      "sampled_occurrences": 238,
+      "empirical_detection_rate": 0.6520547945205479
+    }
+  ]
+}

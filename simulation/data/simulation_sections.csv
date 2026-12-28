@@ -1,0 +1,6 @@
+section_id,section_name,start_time,end_time,n_horizons,horizon_step,base_detection
+SIM_S1,Virtual Section 1,0.0,64.0,32,2.0,0.92
+SIM_S2,Virtual Section 2,12.0,82.0,35,2.0,0.86
+SIM_S3,Virtual Section 3,26.0,98.0,36,2.0,0.9
+SIM_S4,Virtual Section 4,6.0,74.0,34,2.0,0.82
+SIM_S5,Virtual Section 5,30.0,100.0,35,2.0,0.88

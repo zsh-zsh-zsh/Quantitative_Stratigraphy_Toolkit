@@ -1,0 +1,11 @@
+{
+  "run_name": "rasc_sim5",
+  "raw_file": "simulation/data/sim5_sections_raw.csv",
+  "sections": ["SIM_S1", "SIM_S2", "SIM_S3", "SIM_S4", "SIM_S5"],
+  "min_sections": 2,
+  "mns": 2,
+  "end_alpha": 0.5,
+  "weight_mode": "probit_inv_var",
+  "max_moves": 20000,
+  "scaling_method": "eq2"
+}

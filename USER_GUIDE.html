@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantitative Stratigraphy Toolkit &mdash; User Guide</title>
+<style>
+  :root { color-scheme: dark; }
+  html { background: #101418; }
+  body {
+    margin: 0;
+    background: #101418;
+    color: #e4e8ed;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    line-height: 1.58;
+  }
+  header, main { max-width: 1080px; margin: 0 auto; padding-left: 26px; padding-right: 26px; }
+  header { padding-top: 34px; padding-bottom: 14px; border-bottom: 1px solid #2b3542; }
+  h1 { margin: 0 0 6px 0; font-size: 30px; color: #ffffff; font-weight: 600; }
+  .subtitle { margin: 0; color: #a9b6c5; font-size: 16px; }
+  main { padding-bottom: 70px; }
+  h2 {
+    margin-top: 40px; padding-bottom: 6px; font-size: 22px; color: #ffffff;
+    border-bottom: 1px solid #344252; font-weight: 600;
+  }
+  h3 { margin-top: 28px; font-size: 18px; color: #f0f4f8; font-weight: 600; }
+  h4 { margin-top: 20px; font-size: 15.5px; color: #dce6f0; font-weight: 600; }
+  p { margin: 9px 0; }
+  ul, ol { margin: 8px 0 12px 0; padding-left: 24px; }
+  li { margin: 4px 0; }
+  a { color: #8cc2ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #1a222b; color: #d9e6f2; padding: 1px 5px;
+    border-radius: 3px; font-size: 0.92em;
+  }
+  pre {
+    background: #171e26; border: 1px solid #2e3b4a; border-radius: 4px;
+    padding: 12px 14px; overflow-x: auto; line-height: 1.45;
+    font-family: Consolas, "Courier New", monospace; font-size: 13px; color: #d9e6f2;
+  }
+  pre code { background: transparent; padding: 0; font-size: inherit; }
+  table {
+    border-collapse: collapse; width: 100%; margin: 10px 0 20px 0;
+    font-size: 13.5px; line-height: 1.45;
+  }
+  th, td { border: 1px solid #334253; padding: 6px 8px; vertical-align: top; text-align: left; }
+  th { background: #202b37; color: #ffffff; font-weight: 600; }
+  tr:nth-child(even) td { background: #141b23; }
+  td code, th code { white-space: nowrap; }
+  .note {
+    border-left: 4px solid #d39b2f; background: #1d1a13;
+    padding: 9px 14px; margin: 12px 0;
+  }
+  .note strong { color: #f0c46b; }
+  .toc {
+    background: #161d25; border: 1px solid #2d3a49; border-radius: 4px;
+    padding: 14px 22px; margin: 24px 0 8px 0;
+  }
+  .toc h2 { border: 0; margin: 0 0 8px 0; padding: 0; font-size: 17px; }
+  .toc ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 36px; }
+  .toc li { margin: 2px 0; break-inside: avoid; }
+  .small { color: #a9b6c5; font-size: 13.5px; }
+  .nowrap { white-space: nowrap; }
+  @media (max-width: 760px) { .toc ol { columns: 1; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Quantitative Stratigraphy Toolkit</h1>
+  <p class="subtitle">User guide for the CONOP, UAM, HORSE, AEO and RASC implementations and the <code>sim5</code> test dataset</p>
+</header>
+
+<main>
+
+<section class="toc" id="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#overview">Overview and package layout</a></li>
+    <li><a href="#requirements">Software requirements</a></li>
+    <li><a href="#input-data">Input data requirements</a></li>
+    <li><a href="#shared-workflow">Shared workflow and configuration</a></li>
+    <li><a href="#conop">CONOP</a></li>
+    <li><a href="#uam">UAM</a></li>
+    <li><a href="#horse">HORSE</a></li>
+    <li><a href="#aeo">AEO</a></li>
+    <li><a href="#rasc">RASC</a></li>
+    <li><a href="#test-dataset">Running the sim5 test dataset</a></li>
+    <li><a href="#outputs">Common output conventions</a></li>
+    <li><a href="#notes">Notes, limitations and troubleshooting</a></li>
+    <li><a href="#references">Method references</a></li>
+  </ol>
+</section>
+
+<!-- ===================================================================== -->
+<section id="overview">
+<h2>1. Overview and package layout</h2>
+
+<p>This package contains five independent implementations of quantitative biostratigraphic
+ordering methods: <strong>CONOP</strong> (constrained optimization), <strong>UAM</strong>
+(unitary associations), <strong>HORSE</strong> (horizon sequencing by a genetic algorithm),
+<strong>AEO</strong> (appearance event ordination), and <strong>RASC</strong> (ranking and scaling).
+Each method converts the same raw fossil-occurrence table into a relative order of first- and
+last-appearance events. A bundled simulation test dataset, method configurations and runner
+scripts are included so that all five methods can be executed immediately.</p>
+
+<p>All paths below are relative to the code/data root (the folder that contains
+<code>methods/</code>, <code>simulation/</code>, <code>README.md</code> and this guide).</p>
+
+<pre><code>.
+|-- README.md                       short package overview and quick start
+|-- USER_GUIDE.html                 this document
+|-- methods/                        five self-contained method implementations
+|   |-- CONOP/  src/ scripts/       Python package + C++17 kernel
+|   |-- UAM/    src/ scripts/       pure Python
+|   |-- HORSE/  src/ scripts/       Python driver + C++17 kernel
+|   |-- AEO/    src/ scripts/       pure Python
+|   |-- RASC/   src/ scripts/       pure Python
+|-- simulation/                     test dataset, configs and benchmark runners
+    |-- configs/                    JSON configs for the five methods on sim5
+    |-- data/                       sim5 test dataset
+    |-- scripts/                    generate_simulation.py, run_all_methods.py
+    |-- src/                        simulation_core.py</code></pre>
+
+<p>The five method directories do not import one another. Each method has its own
+<code>src/</code> (implementation) and <code>scripts/run_example.py</code> (command-line driver);
+CONOP and HORSE also have <code>scripts/build_core.py</code>. All five bundled configurations read
+<code>simulation/data/sim5_sections_raw.csv</code>, the only modelling input; the other files in
+<code>simulation/data/</code> are generation metadata and are not read by the methods.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section id="requirements">
+<h2>2. Software requirements</h2>
+
+<table>
+  <tr><th>Component</th><th>Requirement</th></tr>
+  <tr><td>Python</td><td>Python 3.14 with <code>numpy</code>, <code>pandas</code>, <code>scipy</code> and <code>matplotlib</code>. On Windows, invoke it as <code>py -3.14</code>; on Linux/macOS use <code>python3</code> (or your environment's Python 3.14 launcher).</td></tr>
+  <tr><td>C++ compiler</td><td>A C++17 compiler to build the optional native kernels of CONOP and HORSE. The build scripts default to the Rtools 4.5 static <code>g++</code> on Windows; set <code>CONOP_CXX</code> or <code>HORSE_CXX</code> to another compiler path if needed. AEO, UAM and RASC need no compiler; HORSE falls back to a slower Python penalty reference if its compiled library is absent, while CONOP requires its compiled core.</td></tr>
+</table>
+
+<p>No compiled binaries are included. Build the CONOP and HORSE cores once from the bundle root
+after extracting the package:</p>
+
+<pre><code>py -3.14 methods/CONOP/scripts/build_core.py
+py -3.14 methods/HORSE/scripts/build_core.py</code></pre>
+
+<p>These commands compile <code>methods/CONOP/src/cpp/conop_core.cpp</code> and
+<code>methods/HORSE/src/horse_core.cpp</code> into shared libraries
+(<code>conop_core.dll</code>/<code>.so</code> and <code>horse_core.dll</code>/<code>.so</code>)
+next to the source. Rebuild only after changing the C++ source.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section id="input-data">
+<h2>3. Input data requirements</h2>
+
+<h3>3.1 Raw occurrence table</h3>
+
+<p>Every method takes one long-format CSV of fossil occurrences. Only four columns are used by
+the modelling code; any additional columns are ignored. Files are read with Python's
+<code>gb18030</code> encoding, which accepts the supplied ASCII/GB18030 data.</p>
+
+<table>
+  <tr><th>Column</th><th>Required</th><th>Description</th></tr>
+  <tr><td><code>section_id</code></td><td>Yes</td><td>Section identifier. Values are compared as strings; the IDs listed in the configuration must exist in the file.</td></tr>
+  <tr><td><code>identified_name</code></td><td>Yes</td><td>Taxon name. Names are cleaned and filtered to formal Latin names (see Section 3.2).</td></tr>
+  <tr><td><code>depth_from</code></td><td>Yes</td><td>Numeric lower/upper bound of the sampled interval. Values must satisfy <code>depth_from &lt;= depth_to</code>.</td></tr>
+  <tr><td><code>depth_to</code></td><td>Yes</td><td>Numeric upper bound of the sampled interval. Depth is a local within-section coordinate only.</td></tr>
+</table>
+
+<p>Example rows (the test file also contains metadata columns such as <code>section_name</code>,
+<code>formation</code>, <code>lng</code> and <code>lat</code> that are ignored):</p>
+
+<pre><code>section_id,identified_name,depth_from,depth_to
+SIM_S1,Virtuotaxus alpha,4,5
+SIM_S1,Virtuotaxus alpha,12,13
+SIM_S2,Synthetoceras beta,7,8</code></pre>
+
+<p class="small">Within each section, horizons are ordered by ascending <code>(depth_from + depth_to) / 2</code>;
+<code>local_h = 0</code> is the oldest horizon. The coordinate is therefore assumed to increase upward
+(toward younger strata). If your depths increase downward, convert them (for example by negation)
+before running the methods. The cleaned raw depth values are not an absolute age scale.</p>
+
+<h3>3.2 Shared cleaning and taxon selection</h3>
+
+<p>Each method contains its own copy of the same cleaning pipeline. The steps are:</p>
+<ol>
+  <li>Read the CSV with <code>gb18030</code> encoding.</li>
+  <li>Trim whitespace and collapse internal whitespace runs in <code>identified_name</code>; repair the
+      known non-ASCII mojibake occurrence of <code>Lonchodina muelleri</code> (a name starting with
+      <code>Lonchodina m</code>, ending with <code>lleri</code> and containing non-ASCII characters).</li>
+  <li>Drop rows with a missing or empty taxon name.</li>
+  <li>Drop duplicate rows on <code>(section_id, name, depth_from, depth_to)</code>, keeping the first.</li>
+  <li>Keep only formal taxon names matching
+      <code>^[A-Z][A-Za-z-]+(?: \([A-Z][A-Za-z-]+\))? [A-Za-z][A-Za-z-]+(?: [a-z][A-Za-z-]+)?$</code>.
+      Empty names and names containing <code>.</code> or <code>?</code> are rejected; informal names,
+      open nomenclature, genus-only names and quoted names are removed.</li>
+  <li>Check that <code>depth_from &lt;= depth_to</code> for every row and compute
+      <code>depth_mid = (depth_from + depth_to) / 2</code>.</li>
+  <li>Select the sections named in the configuration. Keep only taxa that occur in at least
+      <code>min_sections</code> selected sections (default <code>2</code>).</li>
+</ol>
+
+<p>A <strong>local horizon</strong> is a distinct sampled interval <code>(depth_from, depth_to)</code>
+containing at least one retained occurrence, ordered by <code>(depth_mid, depth_from, depth_to)</code>.
+For each taxon and section, the <strong>local range</strong> is <code>[base, top]</code> in local-horizon
+indices. Taxa are sorted by name and each taxon <code>t</code> owns two events:
+<code>FAD_t = 2t</code> (first appearance, base) and <code>LAD_t = 2t + 1</code> (last appearance, top).
+<strong>Position 0 is always the oldest end of a relative sequence</strong>; all methods output relative
+positions unless an optional age calibration is explicitly configured.</p>
+
+<div class="note"><strong>Note on <code>min_sections</code>:</strong> the default is 2 for all five methods.
+Setting <code>min_sections</code> to 1 includes taxa restricted to a single section, but such taxa
+contribute no between-section superposition evidence in some methods; RASC additionally has its own
+event-level <code>mns</code> parameter (Section 9).</div>
+
+<h3>3.3 Optional auxiliary inputs</h3>
+
+<p>The following optional files are not needed for the standard runs. Their schemas are described
+with the corresponding method below: CONOP marker-bed events and explicit precedence constraints
+(Section 5.6), CONOP composite time-scale/age-calibration controls (Section 5.7), AEO age-calibration
+controls (Section 8.5), and RASC scaling event weights (Section 9.4).</p>
+</section>
+
+<!-- ===================================================================== -->
+<section id="shared-workflow">
+<h2>4. Shared workflow and configuration</h2>
+
+<p>Every method is driven by a JSON configuration file:</p>
+
+<pre><code>py -3.14 methods/&lt;METHOD&gt;/scripts/run_example.py --config path/to/config.json [output option]</code></pre>
+
+<ul>
+  <li><strong>CONOP</strong> uses <code>--out-root DIR</code>; the run is written to
+      <code>DIR/&lt;run_name&gt;/</code>. Default: <code>example/results/</code>.</li>
+  <li><strong>UAM, HORSE, AEO, RASC</strong> use <code>--out-dir DIR</code>; the run is written exactly
+      to <code>DIR/</code>. Default: <code>example/results/&lt;run_name&gt;/</code>.</li>
+</ul>
+
+<p>All configs are JSON objects with top-level keys. Common keys are <code>run_name</code>,
+<code>sections</code> (array of section IDs, required) and <code>min_sections</code> (default 2).
+The raw input key differs: <strong>CONOP uses <code>raw_path</code></strong>, while
+<strong>UAM, HORSE, AEO and RASC use <code>raw_file</code></strong>. Relative raw paths are resolved
+against the bundle root. Complete working examples for the <code>sim5</code> dataset are in
+<code>simulation/configs/</code>:</p>
+
+<table>
+  <tr><th>Method</th><th>Bundled config</th><th>Raw input key</th></tr>
+  <tr><td>CONOP</td><td><code>simulation/configs/conop_sim5.json</code></td><td><code>raw_path</code></td></tr>
+  <tr><td>UAM</td><td><code>simulation/configs/uam_sim5.json</code></td><td><code>raw_file</code></td></tr>
+  <tr><td>HORSE</td><td><code>simulation/configs/horse_sim5.json</code></td><td><code>raw_file</code>, plus nested <code>ga</code> object</td></tr>
+  <tr><td>AEO</td><td><code>simulation/configs/aeo_sim5.json</code></td><td><code>raw_file</code>, plus nested <code>aeo</code> object</td></tr>
+  <tr><td>RASC</td><td><code>simulation/configs/rasc_sim5.json</code></td><td><code>raw_file</code>; all RASC keys are top-level</td></tr>
+</table>
+
+<p>Each run writes a machine-readable <code>summary.json</code>, <code>run.log</code>, a
+<code>tables/</code> directory and a <code>figures/</code> directory. The next sections describe the
+methods, their parameters and their outputs.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section id="conop">
+<h2>5. CONOP &mdash; Constrained Optimization</h2>
+
+<p class="small">Reference: Sadler, P. M., &amp; Cooper, R. A. (2003). Best-fit intervals and consensus
+sequences: comparison of the resolving power of traditional biostratigraphy and computer-assisted
+correlation. In <em>Quantitative Stratigraphic Correlation</em> (pp. 49&ndash;94).</p>
+
+<h3>5.1 What the method does</h3>
+<p>CONOP builds a single global event sequence for all FAD/LAD events of the selected taxa by
+minimizing total range-extension misfit, subject to hard precedence constraints derived from the
+observed local ranges.</p>
+<ol>
+  <li>Each taxon <code>i</code> contributes <code>FAD_i = 2i</code> and <code>LAD_i = 2i + 1</code>;
+      position 0 is the oldest.</li>
+  <li>A constraint <code>FAD_k -&gt; LAD_i</code> exists when some shared section has
+      <code>top_i &gt; base_k</code> (strictly above); each taxon also obeys <code>FAD_i &lt; LAD_i</code>.
+      Equal local horizons create no constraint.</li>
+  <li>For a fixed sequence, each section is solved exactly with a generalized pool-adjacent-violators
+      algorithm (PAVA): FADs can extend only downward (older), LADs only upward (younger), and adjusted
+      local levels must be nondecreasing in global event order. The per-section minimum cost is summed.
+      The discrete cost classes <code>[inf, 390, 270, 120, 120, inf]</code> are built into the evaluator;
+      the default reporting mode is <code>penalty = "level"</code> with local coordinate <code>x[h] = h</code>
+      (<code>penalty = "depth"</code> uses raw depth midpoints and is implemented but not the standard mode).</li>
+  <li>Search: random feasible baseline &rarr; multi-chain simulated annealing &rarr; re-heating/refinement
+      from the best chains &rarr; deterministic single-event profile polish &rarr; low-temperature
+      near-optimal exploration. The result is a heuristic near-optimum, not a proved global optimum.</li>
+  <li>Two interval products are reported separately: exact <strong>profile</strong> best-fit intervals
+      (single-event relocation profiles with other positions fixed) and <strong>explored-ensemble</strong>
+      intervals (min/max positions visited by the low-temperature exploration archive within each cost
+      threshold). They answer different questions and should not be treated as containing bounds for
+      each other.</li>
+</ol>
+
+<h3>5.2 Running CONOP</h3>
+<p>Build the C++17 core first if you have not already done so (Section 2). Then, from the bundle root:</p>
+<pre><code># run on the bundled sim5 test dataset
+py -3.14 methods/CONOP/scripts/run_example.py \
+  --config simulation/configs/conop_sim5.json \
+  --out-root results
+
+# output: results/conop_sim5/ (tables/, figures/, logs/, summary.json)</code></pre>
+<p>A custom configuration requires <code>run_name</code>, <code>raw_path</code>, <code>sections</code>,
+<code>profile_thresholds</code>, <code>baseline</code>, <code>anneal</code> and <code>explore</code>
+(the example below also sets <code>refine</code>, <code>profile_polish</code> and <code>min_sections</code>):</p>
+<pre><code>{
+  "run_name": "my_conop_run",
+  "raw_path": "path/to/occurrences.csv",
+  "sections": ["SECTION_A", "SECTION_B", "SECTION_C"],
+  "min_sections": 2,
+  "penalty": "level",
+  "baseline": {"n_samples": 1000, "seed": 42000, "n_workers": 8},
+  "anneal": {"n_chains": 32, "max_iter": 500000, "t0": 50.0, "t1": 0.02,
+             "record_every": 5000, "seed_start": 1000, "n_workers": 16},
+  "refine": {"n_top": 6, "n_chains_each": 2, "max_iter": 300000, "t0": 10.0,
+             "t1": 0.01, "record_every": 5000, "seed_start": 7000, "n_workers": 12},
+  "profile_polish": {"max_rounds": 5},
+  "explore": {"n_starts": 3, "start_cost_tol": 0.01, "seeds_per_start": 4,
+              "max_iter": 500000, "t0": 0.5, "t1": 0.01, "record_stride": 2,
+              "seed_start": 9000, "n_workers": 12, "max_improve_rounds": 5},
+  "profile_thresholds": [0.0, 0.0001, 0.0005, 0.001, 0.002, 0.005,
+                         0.01, 0.02, 0.05, 0.1, 0.2]
+}</code></pre>
+
+<h3>5.3 Parameters: top level</h3>
+<table>
+  <tr><th>Key</th><th>Type / typical value</th><th>Meaning</th></tr>
+  <tr><td><code>run_name</code></td><td>string, required</td><td>Output folder name and summary label.</td></tr>
+  <tr><td><code>raw_path</code></td><td>string; default <code>data/example/raw/251.9Ma_top20_sections_raw_260612.csv</code></td><td>Raw occurrence CSV, relative to the bundle root unless absolute. Always set this for your own data.</td></tr>
+  <tr><td><code>sections</code></td><td>array of strings, required</td><td>Section IDs to include; order defines section indices.</td></tr>
+  <tr><td><code>min_sections</code></td><td>integer; default 2</td><td>Minimum number of selected sections in which a taxon must occur.</td></tr>
+  <tr><td><code>penalty</code></td><td><code>"level"</code> (default) or <code>"depth"</code></td><td><code>level</code> uses <code>x[h] = h</code>; <code>depth</code> uses raw depth midpoints. <code>level</code> is the standard mode because raw depth units are not labelled.</td></tr>
+  <tr><td><code>profile_thresholds</code></td><td>array of floats, required</td><td>Allowed relative cost increases above the best cost for relaxed intervals and the consensus curve. Values are fractions (e.g. 0.01 = 1%), not percent.</td></tr>
+</table>
+
+<h3>5.4 Parameters: search phases</h3>
+<table>
+  <tr><th>Key</th><th>Default / typical value</th><th>Meaning</th></tr>
+  <tr><td><code>baseline.n_samples</code></td><td>1000</td><td>Number of random feasible split sequences for the misfit reference distribution.</td></tr>
+  <tr><td><code>baseline.seed</code></td><td>42000</td><td>First seed; sample <code>k</code> uses <code>seed + k</code>.</td></tr>
+  <tr><td><code>baseline.n_workers</code></td><td>8</td><td>Worker threads.</td></tr>
+  <tr><td><code>anneal.n_chains</code></td><td>32 (use 64 for a wider search)</td><td>Independent random-start annealing chains.</td></tr>
+  <tr><td><code>anneal.max_iter</code></td><td>500000</td><td>Iterations per chain.</td></tr>
+  <tr><td><code>anneal.t0</code>, <code>anneal.t1</code></td><td>50.0, 0.02</td><td>Initial and final temperatures (geometric cooling).</td></tr>
+  <tr><td><code>anneal.record_every</code></td><td>5000</td><td>Trace recording interval.</td></tr>
+  <tr><td><code>anneal.seed_start</code></td><td>1000</td><td>Base seed; chain <code>k</code> uses <code>seed_start + k</code>.</td></tr>
+  <tr><td><code>anneal.n_workers</code></td><td>16</td><td>Parallel workers.</td></tr>
+  <tr><td><code>refine.n_top</code></td><td>6</td><td>Number of best distinct initial solutions to re-heat.</td></tr>
+  <tr><td><code>refine.n_chains_each</code></td><td>2</td><td>Refinement chains per starting solution.</td></tr>
+  <tr><td><code>refine.max_iter</code></td><td>300000</td><td>Iterations per refinement chain.</td></tr>
+  <tr><td><code>refine.t0</code>, <code>refine.t1</code></td><td>10.0, 0.01</td><td>Refinement re-heating schedule.</td></tr>
+  <tr><td><code>refine.record_every</code></td><td>5000</td><td>Trace recording interval.</td></tr>
+  <tr><td><code>refine.seed_start</code></td><td>7000</td><td>Base seed for refinement chains.</td></tr>
+  <tr><td><code>refine.n_workers</code></td><td>12</td><td>Parallel workers.</td></tr>
+  <tr><td><code>profile_polish.max_rounds</code></td><td>5</td><td>Maximum single-event relocation rounds using exact profiles; stops earlier if no improving move exists.</td></tr>
+  <tr><td><code>explore.n_starts</code></td><td>3</td><td>Maximum number of starting sequences (best polished solution plus distinct near-optimal chains).</td></tr>
+  <tr><td><code>explore.start_cost_tol</code></td><td>0.01</td><td>A chain may start exploration only if its cost is within <code>best &times; (1 + tolerance)</code>.</td></tr>
+  <tr><td><code>explore.seeds_per_start</code></td><td>4</td><td>Independent low-temperature walks per start.</td></tr>
+  <tr><td><code>explore.max_iter</code></td><td>500000</td><td>Accepted-step proposals per walk.</td></tr>
+  <tr><td><code>explore.t0</code>, <code>explore.t1</code></td><td>0.5, 0.01</td><td>Low-temperature schedule; keep low so walks stay in the best basin.</td></tr>
+  <tr><td><code>explore.record_stride</code></td><td>2</td><td>Archive every N-th accepted state.</td></tr>
+  <tr><td><code>explore.seed_start</code></td><td>9000</td><td>Base seed; each improvement round adds 1000.</td></tr>
+  <tr><td><code>explore.n_workers</code></td><td>12</td><td>Parallel workers.</td></tr>
+  <tr><td><code>explore.max_improve_rounds</code></td><td>5</td><td>Extra rounds allowed when exploration finds a strictly better sequence; the better sequence is adopted, polished and explored again, with a final confirmation round if the cap is reached.</td></tr>
+</table>
+
+<h3>5.5 Optional coexist penalty and section-rating scheme</h3>
+<table>
+  <tr><th>Key</th><th>Default</th><th>Meaning</th></tr>
+  <tr><td><code>coexist_weight</code></td><td>0.0</td><td>Weight on excess coexistence in the search objective (<code>missfit + weight &times; excess</code>). With the default 0, the standard PAVA misfit objective and the <code>profile_optimal</code> assertion are used; a positive value enables coexistence-aware search and records <code>profile_optimal</code> in the summary instead of asserting it.</td></tr>
+  <tr><td><code>coexist_search_steps</code></td><td>5000</td><td>Search proposals for the coexistence-aware phase (only used when <code>coexist_weight &gt; 0</code>).</td></tr>
+  <tr><td><code>coexist_max_sweeps</code></td><td>2</td><td>Greedy sweeps before coexistence-aware search.</td></tr>
+  <tr><td><code>coexist_seed</code></td><td>20261218</td><td>Deterministic seed for that search.</td></tr>
+  <tr><td><code>section_rating_scheme2_samples</code></td><td>0</td><td>If positive, compute the optional scheme-2 section rating with this many single-section sequences; outputs <code>tables/section_ratings_scheme2.csv</code>.</td></tr>
+  <tr><td><code>section_rating_scheme2_seed</code></td><td>20261218</td><td>Seed for optional scheme-2 rating.</td></tr>
+</table>
+
+<h3>5.6 Optional non-biotic marker-bed model</h3>
+<p>Enable by setting <code>nonbiotic_events_path</code> (CSV path relative to the bundle root unless
+absolute). Standard outputs remain the unmarked biostratigraphic solution; marked results are written
+to separate <code>tables/nonbiotic_*.csv</code> files plus the marked trace. A marker is a fixed anchor
+(zero extension cost, local level fixed at its horizon) in a generalized PAVA, and the marked search is
+a deterministic heuristic, not an exact solver.</p>
+<table>
+  <tr><th>Key</th><th>Default</th><th>Meaning</th></tr>
+  <tr><td><code>nonbiotic_events_path</code></td><td>empty</td><td>Marker occurrence CSV. Required columns: <code>marker_id</code>, <code>section_id</code>, and either <code>local_h</code> (0-based horizon index) or both <code>depth_from</code> and <code>depth_to</code> (must match exactly one existing horizon). Optional metadata: <code>marker_name</code>, <code>marker_type</code> (default <code>nonbiotic</code>), <code>age_Ma</code> (larger = older; repeated occurrences of one marker must agree within <code>1e-9</code>), <code>note</code>. Markers are indexed <code>2T .. 2T + K - 1</code> in sorted marker-ID order.</td></tr>
+  <tr><td><code>nonbiotic_constraints_path</code></td><td>empty</td><td>Optional CSV with columns <code>older</code>, <code>younger</code> and optional <code>note</code>. References: <code>marker:&lt;id&gt;</code>, <code>FAD|&lt;taxon&gt;</code>, <code>LAD|&lt;taxon&gt;</code> or <code>event_id:&lt;n&gt;</code>. Cycles raise <code>ValueError</code>.</td></tr>
+  <tr><td><code>nonbiotic_search_steps</code></td><td>300</td><td>Simulated-annealing relocation proposals (pure Python; higher = slower).</td></tr>
+  <tr><td><code>nonbiotic_max_sweeps</code></td><td>1</td><td>Greedy relocation sweeps before annealing.</td></tr>
+  <tr><td><code>nonbiotic_seed</code></td><td>20261218</td><td>Deterministic seed.</td></tr>
+  <tr><td><code>nonbiotic_sa_t0</code>, <code>nonbiotic_sa_t1</code></td><td>auto (<code>0.02 &times; max(1, initial)</code>), 0.01</td><td>Initial and final annealing temperatures.</td></tr>
+</table>
+
+<h3>5.7 Optional composite time scale and age calibration</h3>
+<p>Enable with <code>time_scale_enabled: true</code> and/or a non-empty
+<code>age_calibration_path</code>. These are optional post-processing outputs; the standard event
+sequence and misfit are unchanged.</p>
+<table>
+  <tr><th>Key</th><th>Default</th><th>Meaning</th></tr>
+  <tr><td><code>time_scale_enabled</code></td><td><code>false</code></td><td>Write the composite time-scale tables.</td></tr>
+  <tr><td><code>time_scale_coordinate</code></td><td><code>"composite"</code></td><td>Coordinate used as <code>x_coordinate</code>: <code>"composite"</code>, <code>"composite_normalized"</code> or <code>"position"</code>. The composite scale is an approximation (<code>composite_average_local_separation_v1</code>), not a literal reproduction of the original CONOP9 option.</td></tr>
+  <tr><td><code>age_calibration_path</code></td><td>empty</td><td>Control-point CSV; setting it also enables the time-scale work. Required column <code>age_Ma</code> (larger = older) plus either <code>event_label</code> (<code>FAD|&lt;taxon&gt;</code>, <code>LAD|&lt;taxon&gt;</code>, or <code>MARKER|&lt;id&gt;</code> when markers are configured) or <code>event_id</code> (<code>0..2T-1</code>, or <code>2T..2T+K-1</code> with markers); if both are present they must agree. Optional: <code>control_id</code> (default <code>C000</code>, ...), <code>weight</code> (positive, default 1), <code>include</code> (<code>true</code>/<code>false</code>, default true), <code>note</code>.</td></tr>
+  <tr><td><code>time_scale_model</code></td><td><code>"linear"</code></td><td><code>"linear"</code> (weighted least squares) or <code>"piecewise_linear"</code> (weighted isotonic non-increasing ages with linear interpolation/extrapolation).</td></tr>
+</table>
+
+<h3>5.8 CONOP outputs</h3>
+<table>
+  <tr><th>Path (under the run folder)</th><th>Content</th></tr>
+  <tr><td><code>summary.json</code></td><td>Cleaning and instance audits, search summary, solution cost, diagnostics, relaxed-consensus curve metadata, optional blocks and output inventory.</td></tr>
+  <tr><td><code>tables/best_sequence.csv</code></td><td>Final event order, event labels, event type/taxon and observed-section counts.</td></tr>
+  <tr><td><code>tables/single_event_profile_summary.csv</code>, <code>relaxed_intervals_profile.csv</code>, <code>consensus_profile_bestfit.csv</code></td><td>Exact profile intervals and profile consensus.</td></tr>
+  <tr><td><code>tables/explore_ensemble_intervals.csv</code>, <code>consensus_explore_bestfit.csv</code></td><td>Explored-ensemble intervals and consensus.</td></tr>
+  <tr><td><code>tables/relaxed_consensus_curve.csv</code>, <code>relaxed_consensus_members.csv.gz</code></td><td>Consensus statistics across allowed cost thresholds for both interval bases.</td></tr>
+  <tr><td><code>tables/local_ranges_adjusted.csv</code>, <code>section_ratings.csv</code>, <code>sections_summary.csv</code>, <code>taxa_selected.csv</code></td><td>Adjusted local ranges, per-section ratings and instance audit tables.</td></tr>
+  <tr><td><code>tables/taxon_ranges.csv</code></td><td>Unified range table with <code>FAD_position</code>/<code>LAD_position</code> in the best event sequence (plus <code>FAD_event_id</code>, <code>LAD_event_id</code>, local-range counts and endpoints adjusted).</td></tr>
+  <tr><td><code>tables/local_sequence.csv</code></td><td>Unified horizon table with <code>global_position</code>, position basis and section/horizon metadata.</td></tr>
+  <tr><td><code>tables/diagnostics.json</code></td><td>Feasibility, coexistence diagnostics, contradiction/inversion rates and the <code>profile_optimal</code> assertion result.</td></tr>
+  <tr><td><code>tables/nonbiotic_*.csv</code>, <code>tables/time_scale*.csv</code>, <code>tables/age_calibration_*.csv</code></td><td>Optional marked-model, composite-scale and calibration tables when the corresponding options are enabled (Sections 5.6&ndash;5.7).</td></tr>
+  <tr><td><code>logs/*</code></td><td>Search trace tables (<code>anneal_chains.csv</code>, <code>anneal_traces.csv</code>, <code>polish_moves.csv</code>, <code>explore_runs.csv</code>, optional non-biotic trace) and <code>run.log</code>.</td></tr>
+  <tr><td><code>figures/*.png</code></td><td>Convergence, random baseline, fence diagrams, best-fit/consensus intervals, relaxed profiles/curve, section ratings, unified taxon ranges, section fence and computed-tie section fence.</td></tr>
+</table>
+<p class="small">CONOP is a heuristic near-optimum search; report the search settings and trajectory alongside the
+final cost. <code>profile</code> and <code>explored_ensemble</code> intervals must be reported separately.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section id="uam">
+<h2>6. UAM &mdash; Unitary Association Method</h2>
+
+<p class="small">Reference: Guex, J., Galster, F., &amp; Hammer, &Oslash;. (2016).
+<em>Discrete Biochronological Time Scales.</em> Springer.</p>
+
+<h3>6.1 What the method does</h3>
+<p>UAM converts local range-through data into an ordered sequence of discrete
+<strong>Unitary Associations (UAs)</strong> and maps observed local horizons onto them.</p>
+<ol>
+  <li>Two taxa are compatible if their local range-through intervals <code>[base, top]</code> overlap
+      in at least one shared section. Only incompatible taxon pairs receive superposition arcs; an arc
+      <code>i -&gt; j</code> has reproducibility equal to the number of shared sections with strict
+      <code>top_i &lt; base_j</code>.</li>
+  <li>Each local horizon yields the set of taxa whose range-through interval covers it; duplicate and
+      contained sets are removed. Each residual maximal horizon seeds a clique, augmented greedily by
+      compatible taxa in ascending taxon-index order; contained or duplicate cliques are removed.</li>
+  <li>Clique pairs are ordered by <code>V = sum of reproducibility(arc a -&gt; b) + number of distinct arcs a -&gt; b</code>.
+      If both directions are positive, the larger score wins; equal scores are recorded as
+      <code>conflict_tie</code> and no edge is added. The conflict ratio is
+      <code>C = min(V_a, V_b) / max(V_a, V_b)</code>.</li>
+  <li>Cycles are broken iteratively by taking a largest non-trivial strongly connected component and
+      removing the conflicting edge with largest <code>C</code> (deterministic tie-breaks); if no conflict
+      edge exists, the edge with smallest support score is removed.</li>
+  <li>The longest path in the resulting DAG gives the ordered clique path (ties: lexicographically
+      smallest clique-ID tuple). Off-path cliques are classified and merged into the best path position
+      when the Jaccard similarity of taxon sets satisfies the merge threshold; unmerged sandwiched
+      cliques may be rescued; remaining cliques are reported as lost with possible path ranges.</li>
+  <li>The path-clique &times; taxon 0/1 matrix is built; zeros between the first and last 1 in each
+      taxon column are filled (range-through), and only inclusion-maximal unique rows are kept as UAs
+      (ordered oldest to newest). Each taxon is asserted to have consecutive ones.</li>
+  <li>A local horizon with observed taxon set <code>X</code> matches every UA whose taxon set contains
+      <code>X</code>. Per section &times; UA, <code>status = 2</code> means at least one uniquely matching
+      horizon, <code>1</code> compatible-only or multiple matches, and <code>0</code> no match.</li>
+  <li>By default, the book&rsquo;s residual steps &sect;4.13 (residual virtual edges) and &sect;4.14
+      (residual-arc row splits with a global compatible-pair coverage guard) are applied iteratively to a
+      fixed point after baseline compression and before ranges/identification. Setting either flag to
+      <code>false</code> returns the base UAs. All decisions are written to restoration tables and the
+      <code>summary.json:restoration</code> block.</li>
+</ol>
+
+<h3>6.2 Running UAM</h3>
+<pre><code># run on the bundled sim5 test dataset
+py -3.14 methods/UAM/scripts/run_example.py \
+  --config simulation/configs/uam_sim5.json \
+  --out-dir results/uam_sim5
+
+# minimal custom config
+{
+  "run_name": "my_uam_run",
+  "raw_file": "path/to/occurrences.csv",
+  "sections": ["SECTION_A", "SECTION_B", "SECTION_C"],
+  "min_sections": 2,
+  "merge_threshold": 0.0,
+  "restore_residual_virtual_edges": true,
+  "restore_residual_arcs": true
+}</code></pre>
+
+<h3>6.3 Parameters</h3>
+<table>
+  <tr><th>Key</th><th>Type / default</th><th>Meaning</th></tr>
+  <tr><td><code>run_name</code></td><td>string; default <code>"uam_run"</code></td><td>Output folder name and summary label.</td></tr>
+  <tr><td><code>raw_file</code></td><td>string; required for your data</td><td>Raw CSV path relative to the bundle root.</td></tr>
+  <tr><td><code>sections</code></td><td>array of strings; required</td><td>Section IDs to include; order is preserved and defines section indices.</td></tr>
+  <tr><td><code>min_sections</code></td><td>integer; default 2</td><td>Minimum number of selected sections in which a taxon occurs. Setting it to 1 includes single-section taxa, which cannot contribute reproducibility evidence.</td></tr>
+  <tr><td><code>merge_threshold</code></td><td>float 0&ndash;100 (percent); default 0.0</td><td>Off-path cliques are merged into a path position when Jaccard similarity satisfies <code>similarity &times; 100 &gt;= merge_threshold</code> and the intersection is non-empty. With 0 any intersecting off-path clique is merged; 100 disables similarity merging.</td></tr>
+  <tr><td><code>restore_residual_virtual_edges</code></td><td>boolean; default <code>true</code></td><td>Enable the book&rsquo;s &sect;4.13 residual virtual-edge restoration. Set <code>false</code> to skip it.</td></tr>
+  <tr><td><code>restore_residual_arcs</code></td><td>boolean; default <code>true</code></td><td>Enable the book&rsquo;s &sect;4.14 residual-arc row splits with global coverage guard. Set <code>false</code> to skip it.</td></tr>
+</table>
+<p class="small">All other UAM rules (coexistence, arc building, clique ordering, cycle breaking, longest
+path, compression, identification) are fixed for reproducibility. The restoration rules include
+documented implementation choices (for example, the book&rsquo;s <code>k+n+1</code> upper index is read
+as <code>k+n-1</code>, ties use a floor midpoint, and a compatible-pair coverage guard can skip
+removals).</p>
+
+<h3>6.4 UAM outputs</h3>
+<table>
+  <tr><th>Path (under the run folder)</th><th>Content</th></tr>
+  <tr><td><code>summary.json</code></td><td>Cleaning/instance audits, graph/clique/relation/cycle/path/merge/UA/identification metrics, config, runtime and the <code>restoration</code> block.</td></tr>
+  <tr><td><code>tables/maximal_cliques.csv</code>, <code>residual_horizons.csv</code>, <code>section_maximal_horizons.csv</code></td><td>Horizon seeds and assembled cliques.</td></tr>
+  <tr><td><code>tables/arcs.csv</code>, <code>clique_relations.csv</code>, <code>cycle_removals.csv</code>, <code>longest_path.csv</code>, <code>off_path_cliques.csv</code></td><td>Superposition evidence, pairwise clique scores, cycle-breaking decisions, final path and off-path handling.</td></tr>
+  <tr><td><code>tables/unitary_associations.csv</code>, <code>ua_taxon_matrix.csv</code></td><td>UA definitions and taxon &times; UA incidence.</td></tr>
+  <tr><td><code>tables/taxon_ua_ranges.csv</code></td><td>First/last UA occupied by each taxon (<code>first_UA</code>, <code>last_UA</code>).</td></tr>
+  <tr><td><code>tables/section_ua_matrix.csv</code>, <code>section_ua_correlation.csv</code>, <code>section_horizon_ua.csv</code></td><td>UA identification by section and local horizon.</td></tr>
+  <tr><td><code>tables/residual_virtual_edges.csv</code>, <code>residual_arc_actions.csv</code>, <code>residual_arc_splits.csv</code>, <code>restoration_removed_rows.csv</code></td><td>Restoration decisions, guard skips, row splits and rows removed by final maximality reduction (when restoration is enabled).</td></tr>
+  <tr><td><code>tables/taxon_ranges.csv</code></td><td>Unified range table with <code>FAD_position = first_UA</code>, <code>LAD_position = last_UA</code> (UA index, 1 = oldest) and UAM-specific columns.</td></tr>
+  <tr><td><code>tables/local_sequence.csv</code></td><td>Unified horizon table; <code>global_position</code> is the mean index of all UAs matching the horizon&rsquo;s observed taxa (ignores within-section order, so positions need not be monotone within a section).</td></tr>
+  <tr><td><code>figures/*.png</code></td><td>UA taxon ranges, incidence, section&ndash;UA correlation, horizon assignments, path clique sizes, unified ranges and fence diagrams.</td></tr>
+</table>
+</section>
+
+<!-- ===================================================================== -->
+<section id="horse">
+<h2>7. HORSE &mdash; Horizon Sequencing by Genetic Algorithm</h2>
+
+<p class="small">Reference: Chu, T., Huang, H., Fan, J., Deng, Y., Xu, T., Qian, C., Xue, K., Sheets, H. D.,
+Stephenson, M. H., Shi, Y., &amp; Hou, X. (2025). HORSE: Harmonize regional and global stratigraphic
+records through horizon sequencing. <em>Palaeogeography, Palaeoclimatology, Palaeoecology</em>, 670, 112976.</p>
+
+<h3>7.1 What the method does</h3>
+<p>HORSE orders all local horizons from the selected sections into one global horizon sequence while
+preserving the internal order of each section, optimizing the sequence with a genetic algorithm (GA).
+FAD/LAD events are then read from first and last observed occurrences.</p>
+<ol>
+  <li>The horizon &times; taxon matrix has one row per local horizon and one column per taxon. Each cell is
+      <code>1</code> if the taxon is observed at that horizon, <code>2</code> if the horizon lies inside
+      its local range in that section but the taxon was not recorded there, <code>0</code> if the taxon
+      occurs in that section outside its local range, and <code>-1</code> if the taxon is absent from the
+      section entirely.</li>
+  <li>For each taxon, the span between its first and last <code>1</code> in a candidate sequence is
+      scored with <code>Error</code> = number of <code>0</code> cells, <code>Teaser</code> = number of
+      <code>-1</code> cells, and <code>penalty = Error + teaser_rate &times; Teaser</code>; lower is better.</li>
+  <li>A feasible sequence keeps horizons of each section in their original local order. Candidates are
+      encoded as a section-label word (each label repeated for that section&rsquo;s horizons); expanding
+      the word always yields a feasible sequence. Crossover children are repaired by word projection.</li>
+  <li>The GA applies tournament selection, elitism, crossover (PMX, OX or CX chosen uniformly) and
+      mutation. Mutation swaps two section labels, either inside a local window
+      (<code>local_mutation_share</code>) or globally, then expands back to a horizon sequence.</li>
+  <li>Events are the first and last observed horizon positions of each taxon; positions can tie.</li>
+</ol>
+
+<h3>7.2 Running HORSE</h3>
+<p>Build the C++17 core first (Section 2). Then:</p>
+<pre><code># run on the bundled sim5 test dataset
+py -3.14 methods/HORSE/scripts/run_example.py \
+  --config simulation/configs/horse_sim5.json \
+  --out-dir results/horse_sim5
+
+# minimal custom config
+{
+  "run_name": "my_horse_run",
+  "raw_file": "path/to/occurrences.csv",
+  "sections": ["SECTION_A", "SECTION_B", "SECTION_C"],
+  "min_sections": 2,
+  "teaser_rate": 0.01,
+  "ga": {
+    "pop_size": 240,
+    "generations": 500,
+    "crossover_rate": 0.9,
+    "mutation_rate": 0.6,
+    "local_mutation_share": 0.7,
+    "tournament_size": 3,
+    "elitism": 2,
+    "mutation_window": 8,
+    "seeds": [1, 2, 3]
+  }
+}</code></pre>
+
+<h3>7.3 Parameters</h3>
+<table>
+  <tr><th>Key</th><th>Type / default</th><th>Meaning</th></tr>
+  <tr><td><code>run_name</code></td><td>string; default <code>"horse_run"</code></td><td>Output folder name.</td></tr>
+  <tr><td><code>raw_file</code></td><td>string; required</td><td>Raw CSV path relative to the bundle root.</td></tr>
+  <tr><td><code>sections</code></td><td>array of strings; required</td><td>Sections included; order defines section indices.</td></tr>
+  <tr><td><code>min_sections</code></td><td>integer; default 2</td><td>Minimum number of selected sections for a taxon to enter the matrix.</td></tr>
+  <tr><td><code>teaser_rate</code></td><td>float; default 0.01</td><td>Weight of <code>Teaser</code> relative to <code>Error</code> in <code>Error + teaser_rate &times; Teaser</code>. Increasing it penalizes pulling absent-section horizons into a range more strongly; sensitivity was not evaluated.</td></tr>
+  <tr><td><code>ga.pop_size</code></td><td>integer; bundled sim5 uses 240 (dataclass default 160)</td><td>Population size per seed; larger values increase runtime and search quality.</td></tr>
+  <tr><td><code>ga.generations</code></td><td>integer; bundled sim5 uses 500 (dataclass default 250)</td><td>Number of generations per seed.</td></tr>
+  <tr><td><code>ga.crossover_rate</code></td><td>float; default 0.9</td><td>Probability that a child is produced by crossover; otherwise the first parent is copied.</td></tr>
+  <tr><td><code>ga.mutation_rate</code></td><td>float; default 0.6</td><td>Probability of mutating a child.</td></tr>
+  <tr><td><code>ga.local_mutation_share</code></td><td>float; default 0.7</td><td>Given mutation, probability of a local window swap rather than a global swap.</td></tr>
+  <tr><td><code>ga.tournament_size</code></td><td>integer; default 3</td><td>Number of candidates per tournament.</td></tr>
+  <tr><td><code>ga.elitism</code></td><td>integer; default 2</td><td>Number of best individuals copied unchanged to the next generation.</td></tr>
+  <tr><td><code>ga.mutation_window</code></td><td>integer or null; if omitted <code>max(2, H // 20)</code> (8 for sim5 with H=172)</td><td>Half-width of the local mutation window in section-label-word positions.</td></tr>
+  <tr><td><code>ga.mutation_mode</code></td><td><code>"word"</code> (default) or <code>"horizon_swap"</code></td><td><code>word</code> swaps section labels in the word representation; <code>horizon_swap</code> swaps two horizon positions and repairs infeasible children by projecting back to local horizon order.</td></tr>
+  <tr><td><code>ga.stall_generations</code></td><td>integer or null; default <code>null</code></td><td>Optional early stopping after this many generations without improvement; <code>null</code> disables early stopping.</td></tr>
+  <tr><td><code>ga.n_subpopulations</code></td><td>integer; default 1</td><td>Optional deterministic ring island model: number of subpopulations (1 = single panmictic population).</td></tr>
+  <tr><td><code>ga.migration_interval</code></td><td>integer; default 0</td><td>Generations between ring migrations when <code>n_subpopulations &gt; 1</code> (0 disables migration).</td></tr>
+  <tr><td><code>ga.migrants_per_island</code></td><td>integer; default 1</td><td>Number of best individuals sent to the next island at each migration.</td></tr>
+  <tr><td><code>ga.seeds</code></td><td>array of integers; default <code>[1]</code>; bundled sim5 uses <code>[1, 2, 3]</code></td><td>Independent GA replicates. The best penalty across seeds is reported, and per-seed results are retained. Any number of seeds can be listed (for example 10 for a robustness study).</td></tr>
+</table>
+<p class="small">The crossover type (PMX, OX or CX) is not a config key. Changing population size,
+generations, seeds, mutation mode, early stopping, island settings or rates changes the stochastic
+search and its results; report such changes with the results. The island model is a deterministic
+Python equivalent, not an MPI-distributed implementation.</p>
+
+<h3>7.4 HORSE outputs</h3>
+<table>
+  <tr><th>Path (under the run folder)</th><th>Content</th></tr>
+  <tr><td><code>summary.json</code></td><td>Audits, matrix cell counts, GA config and per-seed summaries, best penalty/Error/Teaser, derived event ranges and runtime.</td></tr>
+  <tr><td><code>tables/best_horizon_sequence.csv</code></td><td>Best global horizon order with section ID, local horizon, depth information and position.</td></tr>
+  <tr><td><code>tables/event_sequence_from_horizons.csv</code></td><td>2T FAD/LAD events with horizon positions; positions can tie.</td></tr>
+  <tr><td><code>tables/taxa_ranges.csv</code></td><td>Per-taxon FAD/LAD positions in the horizon sequence.</td></tr>
+  <tr><td><code>tables/horizon_penalty_breakdown.csv</code>, <code>section_penalty_contribution.csv</code></td><td>Error/Teaser decomposition by horizon/taxon and by section.</td></tr>
+  <tr><td><code>tables/convergence.csv</code>, <code>ga_runs.csv</code></td><td>Per-generation trace and per-seed summaries.</td></tr>
+  <tr><td><code>tables/taxon_ranges.csv</code></td><td>Unified range table with best horizon-sequence positions (0 = oldest) and HORSE-specific columns.</td></tr>
+  <tr><td><code>tables/local_sequence.csv</code></td><td>Unified horizon table; <code>global_position</code> is the horizon&rsquo;s position in the best horizon sequence (strictly increasing with local_h within each section).</td></tr>
+  <tr><td><code>figures/*.png</code></td><td>GA convergence, horizon map, section penalty, taxon ranges, unified ranges and fence diagrams.</td></tr>
+</table>
+<p class="small">HORSE is a heuristic GA: independent seeds produce different optima, so report per-seed
+results and do not claim a global optimum. Ties in horizon positions propagate to FAD/LAD events. Use a
+background job and log file for long runs; runtime grows with horizons, taxa, population size, generations
+and the number of seeds.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section id="aeo">
+<h2>8. AEO &mdash; Appearance Event Ordination</h2>
+
+<p class="small">Reference: Alroy, J. (1994). Appearance event ordination: a new biochronologic method.
+<em>Paleobiology</em>, 20(2), 191&ndash;207.</p>
+
+<h3>8.1 What the method does</h3>
+<p>AEO assigns relative scores to first-appearance events (FAEs/FADs) and last-appearance events
+(LAEs/LADs) by iteratively averaging known and implied ordering information, then produces a
+deterministic 2T-event sequence that respects all known F/L statements.</p>
+<ol>
+  <li><strong>Known F/L matrix <code>K</code>:</strong> <code>K[i, j] = 1</code> means the data assert
+      <code>FAE_i &lt; LAE_j</code>. For every shared section, if taxon <code>i</code>&rsquo;s first local
+      horizon is not higher than taxon <code>j</code>&rsquo;s last local horizon
+      (<code>base_i &lt;= top_j</code>), the assertion holds (coexistence or superposition). The diagonal
+      is always 1.</li>
+  <li><strong>Scores:</strong> the default initial vector is the first correspondence-analysis axis of
+      the taxon &times; horizon presence matrix, oriented by mean normalized top height and rescaled to
+      [0, 1].</li>
+  <li><strong>Iteration:</strong> given LAE scores, build <code>inc_c = max(K, 1[lae_j &lt; lae_k])</code>
+      and update <code>FAE_i = rescale01(sum_j inc_c[i,j] &middot; lae_j / sum_j inc_c[i,j])</code>;
+      given the new FAE scores, build <code>inc_f = max(K^T, 1[fae_j &lt; fae_i])</code> and update
+      <code>LAE_j = rescale01(sum_i inc_f[j,i] &middot; fae_i / sum_i inc_f[j,i])</code>. Record the
+      maximum score change and ranking changes each round.</li>
+  <li><strong>Stopping:</strong> if the current <code>(FAE, LAE)</code> state differs by less than
+      <code>cycle_tol</code> in every component from a state within the last <code>cycle_lookback</code>
+      rounds, a cycle is detected and the component-wise average over one cycle is used. Otherwise,
+      iteration stops when a round&rsquo;s maximum change is below <code>tol</code>. Both outcomes are
+      valid; <code>summary.json</code> records the stop reason.</li>
+  <li><strong>Event scanning:</strong> process each taxon <code>j</code> in ascending LAE score order
+      (ties by taxon index). Before emitting <code>LAD_j</code>, emit every not-yet-emitted
+      <code>FAD_i</code> with <code>K[i, j] = 1</code>, in ascending FAE score (ties by taxon index). The
+      scan produces exactly 2T events and is asserted to have zero violations of known statements.</li>
+</ol>
+
+<h3>8.2 Running AEO</h3>
+<pre><code># run on the bundled sim5 test dataset
+py -3.14 methods/AEO/scripts/run_example.py \
+  --config simulation/configs/aeo_sim5.json \
+  --out-dir results/aeo_sim5
+
+# minimal custom config
+{
+  "run_name": "my_aeo_run",
+  "raw_file": "path/to/occurrences.csv",
+  "sections": ["SECTION_A", "SECTION_B", "SECTION_C"],
+  "min_sections": 2,
+  "aeo": {
+    "init": "ca",
+    "tol": 1e-4,
+    "max_iter": 1500,
+    "stop_on_cycle": true,
+    "cycle_tol": 1e-8,
+    "cycle_lookback": 300
+  }
+}</code></pre>
+
+<h3>8.3 Parameters</h3>
+<table>
+  <tr><th>Key</th><th>Type / default</th><th>Meaning</th></tr>
+  <tr><td><code>run_name</code></td><td>string; default <code>"aeo_run"</code></td><td>Output folder name.</td></tr>
+  <tr><td><code>raw_file</code></td><td>string; required for your data</td><td>Raw CSV path relative to the bundle root.</td></tr>
+  <tr><td><code>sections</code></td><td>array of strings; required</td><td>Sections included; order defines section indices.</td></tr>
+  <tr><td><code>min_sections</code></td><td>integer; default 2</td><td>Minimum selected sections per taxon.</td></tr>
+  <tr><td><code>aeo.init</code></td><td><code>"ca"</code> (default), <code>"ca_conjunction"</code>, <code>"uniform"</code>, <code>"position"</code></td><td>Initial scores: <code>ca</code> = first correspondence-analysis axis of the presence matrix, oriented by mean normalized top height; <code>ca_conjunction</code> = CA axis of the taxon &times; taxon conjunction matrix, oriented by mean normalized top height; <code>uniform</code> = equal initial scores; <code>position</code> = mean normalized top height. Unknown values fall back to CA.</td></tr>
+  <tr><td><code>aeo.tol</code></td><td>float; default 1e-4</td><td>Tolerance on maximum absolute score change when no cycle is detected.</td></tr>
+  <tr><td><code>aeo.max_iter</code></td><td>integer; default 1500</td><td>Maximum number of FAE/LAE update rounds.</td></tr>
+  <tr><td><code>aeo.stop_on_cycle</code></td><td>boolean; default <code>true</code></td><td>Enable cycle detection and cycle-average stopping; <code>false</code> iterates until <code>tol</code>/<code>max_iter</code>.</td></tr>
+  <tr><td><code>aeo.cycle_tol</code></td><td>float; default 1e-8</td><td>Component-wise tolerance for declaring a repeated state (cycle).</td></tr>
+  <tr><td><code>aeo.cycle_lookback</code></td><td>integer; default 300</td><td>Number of previous states checked for recurrence; on detection the mean over one cycle is used.</td></tr>
+</table>
+<p class="small">Changing <code>init</code> changes the starting basin of the fixed-point iteration and
+may change tie structure and the final event sequence; changing the tolerance or cycle settings changes
+when iteration stops and whether a cycle average or last iterate is used.</p>
+
+<h3>8.4 AEO outputs</h3>
+<table>
+  <tr><th>Path (under the run folder)</th><th>Content</th></tr>
+  <tr><td><code>summary.json</code></td><td>Audits, K-matrix counts, algorithm settings (including <code>stop_on_cycle</code>), stop reason, iteration count, cycle start/period, score ranges, F/L diagnostics and runtime.</td></tr>
+  <tr><td><code>tables/taxon_scores.csv</code></td><td>Per-taxon initial score, final FAE/LAE scores and rank-related fields.</td></tr>
+  <tr><td><code>tables/event_sequence.csv</code></td><td>2T events with position, event ID, type, taxon index and taxon name.</td></tr>
+  <tr><td><code>tables/convergence.csv</code></td><td>Per-round maximum/mean delta, rank changes and scores.</td></tr>
+  <tr><td><code>tables/taxon_ranges.csv</code></td><td>Unified range table with event-sequence positions (0 = oldest) plus FAE/LAE scores and ranks.</td></tr>
+  <tr><td><code>tables/local_sequence.csv</code></td><td>Unified horizon table; <code>global_position</code> is the mean AEO event position of the local FAD/LAD events recorded at the horizon, with linear interpolation where no local event falls on the horizon.</td></tr>
+  <tr><td><code>figures/*.png</code></td><td>Convergence, known-vs-implied F/L coverage, FAE/LAE score profiles, taxon ranges, unified ranges and fence diagrams.</td></tr>
+  <tr><td><code>tables/age_calibration_fits.csv</code>, <code>age_calibration_controls.csv</code>, <code>age_calibration_event_ages.csv</code></td><td>Only when <code>age_calibration_path</code> is set (see Section 8.5).</td></tr>
+</table>
+
+<h3>8.5 Optional age calibration (Alroy 1994, Fig. 6)</h3>
+<table>
+  <tr><th>Key</th><th>Default</th><th>Meaning</th></tr>
+  <tr><td><code>age_calibration_path</code></td><td>empty</td><td>Control-point CSV (relative to the bundle root unless absolute). Setting it enables age calibration; leave it empty or absent for the standard pipeline.</td></tr>
+  <tr><td><code>age_calibration_model</code></td><td><code>"rma"</code></td><td><code>"rma"</code> (reduced major axis, Alroy&rsquo;s method) or <code>"ols"</code> (weighted least squares). Fits are performed independently per <code>group</code>; they are not combined into one global curve.</td></tr>
+</table>
+<p>Control CSV schema: required <code>age_Ma</code>, plus either <code>event_position</code>
+(0-based AEO event-sequence position, i.e. <code>tables/event_sequence.csv:position</code>; for a
+species list use the median of the concurrent range-zone in event-number units) or both
+<code>taxon</code> and <code>event_type</code> (<code>FAD</code>/<code>LAD</code>). Optional columns:
+<code>group</code> (default <code>all</code>), <code>control_id</code> (default <code>C000</code>, ...),
+<code>weight</code> (positive, for <code>ols</code> only, default 1; RMA requires unit/blank weights),
+<code>include</code> (<code>true</code>/<code>false</code>, default true; excluded rows are tabulated but
+not fitted), and <code>note</code>. When configured, the summary gains an <code>age_calibration</code>
+block.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section id="rasc">
+<h2>9. RASC &mdash; Ranking and Scaling</h2>
+
+<p class="small">Reference: Agterberg, F. P., Gradstein, F. M., Cheng, Q., &amp; Liu, G. (2013).
+The RASC and CASC programs for ranking, scaling and correlation of biostratigraphic events.
+<em>Computers &amp; Geosciences</em>, 54, 279&ndash;292.</p>
+
+<h3>9.1 What the method does</h3>
+<p>RASC turns observed stratigraphic event pairs into an optimum <strong>ranked sequence</strong> of
+first/last occurrence events and a separate <strong>probit-scaled sequence</strong>, and evaluates
+per-section linear or quadratic fit (PPL) against the ranked order.</p>
+<ol>
+  <li>Each retained taxon <code>t</code> contributes <code>FO = FAD = 2t</code> and
+      <code>LO = LAD = 2t + 1</code>. Events are selected for taxa occurring in at least <code>mns</code>
+      sections; local event positions are the taxon&rsquo;s first and last local horizon in each section.</li>
+  <li><strong>Doubled superposition matrix <code>F2</code>:</strong> for each section and event pair
+      <code>(i, j)</code>, if <code>i</code> is at a higher (younger) horizon than <code>j</code>,
+      <code>F2[i, j] += 2</code>; if both share a horizon, each direction gets <code>+1</code>. The
+      diagonal is 0. Thus <code>f_ij = F2[i, j] / 2</code> and
+      <code>n_ij = (F2[i, j] + F2[j, i]) / 2</code>.</li>
+  <li><strong>Ranked sequence:</strong> initial order from the Borda net score
+      <code>net_i = sum_j F2[i, j] - sum_j F2[j, i]</code> ascending (lower = older), followed by
+      deterministic single-event insertion hill-climbing. Events are scanned in index order and moved to
+      the insertion position with maximum weighted agreement gain if the gain is positive.
+      <code>max_moves</code> caps the number of moves. If the F2 relation between a taxon&rsquo;s FAD
+      and LAD is exactly symmetric, a small secondary preference (<code>eps = 1e-3</code>) favours
+      FAD before LAD without changing the primary F2 agreement.</li>
+  <li><strong>Probit scaling:</strong> the default <code>scaling_method = "eq2"</code> is a deterministic
+      operationalization of the paper&rsquo;s Eq. (2),
+      <code>P(D_ij &gt; 0) = P(D_ij:k &gt; 0) &middot; Phi(Delta_ij)</code>, using helper events
+      <code>k</code> near the pair in the ranked sequence. Candidate helpers lie within
+      <code>[min(pos_i, pos_j) - eq2_neighbor_margin, max(pos_i, pos_j) + eq2_neighbor_margin]</code>
+      (inclusive, excluding <code>i</code> and <code>j</code>) and have finite <code>z_ik</code> and
+      <code>z_jk</code>. <code>q_ij</code> is the mean over helpers of
+      <code>1[z_ik - z_jk &gt; eq2_tie_tol]</code> plus <code>0.5 &middot; 1[|diff| &lt;= eq2_tie_tol]</code>.
+      With <code>ratio = p_ij / q_ij</code>, <code>Delta_ij = Phi^-1(ratio)</code> is used only if
+      <code>q_ij &gt; 0</code>, <code>0 &lt; ratio &lt; 1</code>, and the adjustment preserves the sign
+      of the direct distance; otherwise the pair falls back to direct <code>z_ij</code> and the reason
+      is counted. Here <code>p_ij = (f_ij + alpha) / (n_ij + 2 alpha)</code> uses the endpoint
+      correction, and direct <code>z_ij = Phi^-1(p_ij)</code>. Positions solve the same weighted
+      least-squares system as the optional WLS mode, centered per connected component of shared pairs.
+      A taxon range guard collapses any FAD/LAD inversion to their midpoint and counts it. The scaled
+      order sorts <code>round(x, 9)</code> ascending with event-index ties.</li>
+  <li><strong>Optional all-pairs WLS (<code>scaling_method = "wls"</code>, non-default):</strong> for every
+      pair with shared sections, solve <code>x_i - x_j &asymp; d_ij</code> using the same endpoint
+      correction and weights. This is an explicit alternative scaling mode, not a replacement for the
+      default Eq. (2) output.</li>
+  <li><strong>PPL:</strong> normalize local horizon position to relative height
+      <code>local_h / max(1, H_section - 1)</code>; regress relative height on ranked position per
+      section (<code>ppl_degree = 1</code> linear default; <code>2</code> quadratic) and report slope,
+      intercept, R&sup2;, residual SD, per-event residuals, per-taxon <code>s_FAD</code>/<code>s_LAD</code>,
+      and <code>min_FO_residual</code>, <code>max_LO_residual</code>, <code>residual_range</code>.</li>
+</ol>
+<p>The ranked and scaled sequences are kept separately. The scaled sequence is not an alternative
+ranking of the same objective; the ranked sequence is the primary RASC result, and scaling settings
+are reported separately.</p>
+
+<h3>9.2 Running RASC</h3>
+<pre><code># run on the bundled sim5 test dataset
+py -3.14 methods/RASC/scripts/run_example.py \
+  --config simulation/configs/rasc_sim5.json \
+  --out-dir results/rasc_sim5
+
+# minimal custom config
+{
+  "run_name": "my_rasc_run",
+  "raw_file": "path/to/occurrences.csv",
+  "sections": ["SECTION_A", "SECTION_B", "SECTION_C"],
+  "min_sections": 2,
+  "mns": 2,
+  "end_alpha": 0.5,
+  "weight_mode": "probit_inv_var",
+  "max_moves": 20000,
+  "scaling_method": "eq2"
+}</code></pre>
+
+<h3>9.3 Parameters</h3>
+<table>
+  <tr><th>Key (all top-level)</th><th>Type / default</th><th>Meaning</th></tr>
+  <tr><td><code>run_name</code></td><td>string; default <code>"rasc_run"</code></td><td>Output folder name.</td></tr>
+  <tr><td><code>raw_file</code></td><td>string; required</td><td>Raw CSV path relative to the bundle root.</td></tr>
+  <tr><td><code>sections</code></td><td>array of strings; required</td><td>Sections included; order defines section indices.</td></tr>
+  <tr><td><code>min_sections</code></td><td>integer; default 2</td><td>Minimum selected sections per taxon for the shared dataset.</td></tr>
+  <tr><td><code>mns</code></td><td>integer; default 2</td><td>Minimum number of selected sections for a taxon&rsquo;s FO/LO events to be included in the RASC analysis. Raising it reduces the event set and changes pair counts.</td></tr>
+  <tr><td><code>end_alpha</code></td><td>float; default 0.5</td><td>Probit endpoint correction <code>alpha</code> in <code>p = (f + alpha) / (n + 2 alpha)</code>; keeps <code>p</code> strictly inside (0, 1) when frequencies are 0 or n.</td></tr>
+  <tr><td><code>end_correction</code></td><td><code>"jeffreys"</code> (default); <code>"laplace"</code>, <code>"none"</code>, <code>"half"</code>, <code>"alpha"</code></td><td><code>jeffreys</code>/<code>half</code>/<code>alpha</code> use <code>(f+alpha)/(n+2 alpha)</code>; <code>laplace</code> adds 1/2; <code>none</code> uses raw <code>f/n</code> (pairs with a zero direction drop out).</td></tr>
+  <tr><td><code>weight_mode</code></td><td><code>"probit_inv_var"</code> (default), <code>"n"</code>, <code>"equal"</code></td><td>WLS weights: <code>probit_inv_var</code> = <code>n &middot; phi(d)^2 / [p(1-p)]</code>; <code>n</code> = number of shared sections; <code>equal</code> = unit weights.</td></tr>
+  <tr><td><code>max_moves</code></td><td>integer; default 20000</td><td>Safety cap on single-event insertion moves in the ranked-order hill climb.</td></tr>
+  <tr><td><code>ppl_degree</code></td><td>1 (default) or 2</td><td>Polynomial degree of the per-section PPL regression; does not change ranked/scaled positions.</td></tr>
+  <tr><td><code>unique_taxa</code></td><td>array of names or null; default unset</td><td>Optional list of at most 20 dataset taxa forced into the event set regardless of <code>mns</code> (RASC &ldquo;unique events&rdquo;); unknown names or more than 20 raise an error.</td></tr>
+  <tr><td><code>scaling_method</code></td><td><code>"eq2"</code> (default) or <code>"wls"</code></td><td><code>eq2</code> = neighbor-assisted Eq. (2) operationalization with guards and fallback; <code>wls</code> = optional all-pairs weighted least squares.</td></tr>
+  <tr><td><code>eq2_neighbor_margin</code></td><td>integer; default 5</td><td>Only with <code>eq2</code>: ranked-position expansion (inclusive) defining candidate helper events; must be &gt;= 0.</td></tr>
+  <tr><td><code>eq2_tie_tol</code></td><td>float; default 1e-12</td><td>Only with <code>eq2</code>: tolerance for <code>z_ik - z_jk</code> ties (contributes 0.5); must be &gt;= 0.</td></tr>
+  <tr><td><code>event_weights_path</code></td><td>string; default <code>""</code></td><td>Optional UTF-8 CSV of per-event scaling weights (Section 9.4). Affects scaling pair weights only; does not change the ranked order.</td></tr>
+</table>
+<p class="small">All RASC keys are top-level in the JSON config (there is no nested <code>"rasc"</code>
+object). Fixed internal rules include event encoding, the doubled F2 matrix, same-horizon 0.5 each-way
+handling, Borda initialization, deterministic scan order, the <code>eps = 1e-3</code> FAD/LAD symmetry
+preference and the probit WLS weighting formulation.</p>
+
+<h3>9.4 Optional event weights CSV</h3>
+<p>UTF-8 CSV (optional BOM) with a header row: <code>taxon</code> (required, must match a selected event
+taxon), <code>event_type</code> (optional <code>FAD</code>/<code>LAD</code>, or blank/<code>ALL</code>/<code>BOTH</code>
+for both events of the taxon), <code>event_id</code> (optional <code>2t</code> FAD or <code>2t+1</code>
+LAD; must agree with taxon/type), and <code>weight</code> (required, finite and &gt; 0). Unlisted events
+default to weight 1. Override precedence is taxon-wide &lt; taxon+<code>event_type</code> &lt;
+<code>event_id</code>; duplicate entries at the same specificity, unknown taxa/events or invalid
+weights raise <code>ValueError</code> with a line number. Weights multiply only the scaling pair WLS
+weight by <code>max(w_i, w_j)</code> and do <strong>not</strong> change the ranked order; application
+details are recorded in <code>summary.json:scaling.event_weights</code>.</p>
+
+<h3>9.5 RASC outputs</h3>
+<table>
+  <tr><th>Path (under the run folder)</th><th>Content</th></tr>
+  <tr><td><code>summary.json</code></td><td>Audits, event/superposition counts, ranked-order metrics, the <code>scaling</code> block (method, endpoint/weight settings, event weights, pair/component statistics, <code>eq2_*</code> diagnostics), ranked-vs-scaled comparison, PPL summary and runtime.</td></tr>
+  <tr><td><code>tables/event_scores.csv</code></td><td>Per-event scores including <code>ranked_position</code> and <code>scaled_rank_position</code>.</td></tr>
+  <tr><td><code>tables/ranked_sequence.csv</code>, <code>ranking_search_trace.csv</code></td><td>Final ranked order and hill-climbing trace.</td></tr>
+  <tr><td><code>tables/scaled_sequence.csv</code></td><td>Scaled positions/order and comparison with the ranked order.</td></tr>
+  <tr><td><code>tables/superposition_summary.csv</code></td><td>Pair counts, agreement, violations and gap summaries.</td></tr>
+  <tr><td><code>tables/section_ppl.csv</code>, <code>section_event_ppl.csv</code></td><td>Section-level regression fits and event residuals/relative heights.</td></tr>
+  <tr><td><code>tables/taxon_ranges.csv</code></td><td>Unified range table (21 columns) whose <code>FAD_position</code>/<code>LAD_position</code> are ranked-sequence positions; extra columns include <code>s_FAD</code>, <code>s_LAD</code>, <code>min_FO_residual</code>, <code>max_LO_residual</code>, <code>residual_range</code> and scaled positions.</td></tr>
+  <tr><td><code>tables/local_sequence.csv</code></td><td>Unified horizon table; <code>global_position</code> is the mean ranked-sequence position of local FAD/LAD events at the horizon, interpolated linearly where no local event falls on the horizon.</td></tr>
+  <tr><td><code>figures/*.png</code></td><td>Superposition matrix, ranking convergence, ranked vs scaled, PPL, taxon ranges, unified ranges and fence diagrams.</td></tr>
+</table>
+<div class="note"><strong>Scaling caveat:</strong> the default <code>scaling_method = "eq2"</code> is a
+self-chosen, documented operationalization of Eq. (2) with neighborhood helpers, a sign-preservation
+guard, a same-taxon FAD/LAD midpoint guard and per-pair fallback to direct <code>z_ij</code>; it is not a
+literal closed-form reproduction of the original program. The optional all-pairs WLS approximation is also
+not bit-identical to the original RASC program. Both scaled orders can disagree with the ranked order;
+keep and report them separately. The ranked sequence is a local-search heuristic, not a proved global
+optimum.</div>
+</section>
+
+<!-- ===================================================================== -->
+<section id="test-dataset">
+<h2>10. Running the sim5 test dataset</h2>
+
+<p>The bundled <code>sim5</code> benchmark is a deterministic synthetic dataset of five virtual
+sections (<code>SIM_S1</code>&ndash;<code>SIM_S5</code>) spanning overlapping windows on a relative
+global time axis 0&ndash;100 (0 = oldest, 100 = youngest; <strong>not Ma</strong>). It contains 56
+virtual species, 172 sampled horizons (166 non-empty), 1,417 sampled occurrences, 248 detected
+species&ndash;section pairs and 112 FAD/LAD events. The other files in <code>simulation/data/</code>
+record generation metadata and are not read by the five methods. The five bundled method configs
+point to <code>simulation/data/sim5_sections_raw.csv</code>:</p>
+
+<ol>
+  <li><strong>Build the two C++ cores once</strong> (Section 2):
+<pre><code>py -3.14 methods/CONOP/scripts/build_core.py
+py -3.14 methods/HORSE/scripts/build_core.py</code></pre></li>
+  <li><strong>Run all five methods on sim5</strong> (takes about one minute on a typical workstation):
+<pre><code>py -3.14 simulation/scripts/run_all_methods.py</code></pre>
+      Outputs are written to <code>simulation/results/sim5/{conop,horse,uam,aeo,rasc}_sim5/</code>;
+      logs go to <code>simulation/logs/</code>. To run only selected methods, pass names after
+      <code>--methods</code>, for example <code>--methods CONOP AEO</code>.</li>
+</ol>
+
+<p>To run one method manually (for example to inspect or modify its configuration):</p>
+<pre><code># CONOP uses --out-root and writes into a run_name subfolder
+py -3.14 methods/CONOP/scripts/run_example.py \
+  --config simulation/configs/conop_sim5.json --out-root results
+
+# the other four use --out-dir as the exact run folder
+py -3.14 methods/UAM/scripts/run_example.py \
+  --config simulation/configs/uam_sim5.json --out-dir results/uam_sim5
+py -3.14 methods/HORSE/scripts/run_example.py \
+  --config simulation/configs/horse_sim5.json --out-dir results/horse_sim5
+py -3.14 methods/AEO/scripts/run_example.py \
+  --config simulation/configs/aeo_sim5.json --out-dir results/aeo_sim5
+py -3.14 methods/RASC/scripts/run_example.py \
+  --config simulation/configs/rasc_sim5.json --out-dir results/rasc_sim5</code></pre>
+
+<p>To regenerate the synthetic dataset (optional; the bundled files are deterministic with seed
+<code>20261218</code> and are already present):</p>
+<pre><code>py -3.14 simulation/scripts/generate_simulation.py --out-dir simulation/data --seed 20261218</code></pre>
+<p class="small">Regeneration overwrites the four files under <code>simulation/data/</code>; with the
+default seed and generator version the data are reproducible.</p>
+</section>
+
+<!-- ===================================================================== -->
+<section id="outputs">
+<h2>11. Common output conventions</h2>
+
+<p>Each run folder has <code>summary.json</code>, <code>run.log</code>, <code>tables/</code> and
+<code>figures/</code>. Across methods, the following conventions are shared:</p>
+<ul>
+  <li><strong>Positions:</strong> for event and horizon positions, 0 is the oldest end. Position units
+      differ by method: CONOP event positions, AEO event positions, HORSE horizon positions, UAM UA
+      indices (1 = oldest), and RASC ranked positions. Always read <code>position_unit</code> in the
+      unified tables.</li>
+  <li><strong><code>tables/taxon_ranges.csv</code>:</strong> unified 8 columns
+      <code>taxon_index</code>, <code>taxon</code>, <code>n_sections_present</code>,
+      <code>n_observed_horizons</code>, <code>FAD_position</code>, <code>LAD_position</code>,
+      <code>range_span</code>, <code>position_unit</code>, plus method-specific columns (RASC extends the
+      table to 21 columns).</li>
+  <li><strong><code>tables/local_sequence.csv</code>:</strong> one row per local horizon with
+      <code>sequence_rank</code>, <code>global_position</code>, <code>position_unit</code>,
+      <code>position_basis</code>, <code>section_index</code>, <code>section_id</code>,
+      <code>horizon_id</code>, <code>local_h</code>, <code>depth_from</code>, <code>depth_to</code>,
+      <code>depth_mid</code>, occurrence/taxon counts and local event/taxon lists. The position basis is
+      method-specific: relocated event mean (CONOP), local-event mean/interpolation (AEO, RASC), native
+      horizon-sequence position (HORSE), or mean matching UA (UAM).</li>
+  <li><strong>Figures:</strong> method-specific PNG figures plus unified <code>taxon_ranges.png</code>,
+      <code>section_fence.png</code> and <code>section_fence_computed.png</code> (section-post fence
+      diagrams and computed FAD/LAD ties).</li>
+  <li><strong>Machine-readable facts:</strong> each method&rsquo;s <code>summary.json</code> records config,
+      cleaning/instance audits, diagnostics and optional feature blocks; use it rather than parsing logs.</li>
+</ul>
+</section>
+
+<!-- ===================================================================== -->
+<section id="notes">
+<h2>12. Notes, limitations and troubleshooting</h2>
+
+<ul>
+  <li><strong>Relative sequences only.</strong> All methods produce relative event or horizon orders and
+      within-section fit diagnostics. No absolute age scale is estimated by default. Optional age
+      calibration in CONOP or AEO fits user-supplied control points and is only as reliable as those
+      controls; CONOP&rsquo;s composite time scale is an explicit approximation.</li>
+  <li><strong>Heuristic searches.</strong> CONOP uses multi-chain annealing/refinement/polish/exploration;
+      HORSE uses a genetic algorithm; RASC ranking uses Borda initialization plus deterministic hill
+      climbing; UAM uses greedy clique augmentation and deterministic cycle breaking; AEO uses fixed-point
+      iteration with deterministic tie-breaking and cycle/tolerance stopping. Do not present these results
+      as proved global optima unless a method-specific certificate is available; report configurations and
+      search diagnostics.</li>
+  <li><strong>Ties are real.</strong> HORSE horizon positions, UAM UA indices and AEO scores can tie;
+      ties are retained in the output tables and should not be jittered or broken randomly. Do not
+      interpret a deterministic tie-break as resolved ordering evidence.</li>
+  <li><strong>Do not mix interval products.</strong> In CONOP, profile best-fit intervals and
+      explored-ensemble intervals answer different questions; report them separately.</li>
+  <li><strong>Do not substitute RASC scaled for ranked.</strong> The default scaled sequence
+      (Eq. 2 operationalization) and optional WLS are scaling outputs; the primary RASC event-score
+      sequence is the ranked sequence. Report the scaling settings separately.</li>
+  <li><strong>Data encoding and names.</strong> Raw CSV files are read with <code>gb18030</code>;
+      taxon names are kept only if they match the formal ASCII Latin-name regex in Section 3.2. Make sure
+      <code>depth_from &lt;= depth_to</code> and that the depth coordinate increases toward younger
+      strata; otherwise reverse the coordinate first.</li>
+  <li><strong>Config path keys.</strong> CONOP uses <code>raw_path</code>; the other four use
+      <code>raw_file</code>. All relative paths resolve against the bundle root, not the current
+      working directory of the shell, so run commands from the bundle root or use absolute paths.</li>
+  <li><strong>&ldquo;Compiled core not found&rdquo; for CONOP.</strong> Run
+      <code>py -3.14 methods/CONOP/scripts/build_core.py</code> (and
+      <code>methods/HORSE/scripts/build_core.py</code> for HORSE). If the default compiler path does not
+      exist on your machine, set <code>CONOP_CXX</code> or <code>HORSE_CXX</code> to a C++17
+      <code>g++</code> executable before building. Rebuild after changing C++ sources; ABI versions are
+      checked at load time (CONOP ABI 2, HORSE ABI 1).</li>
+  <li><strong>HORSE without a compiled core.</strong> The runner warns and falls back to the slower
+      Python/numpy penalty reference, which is much slower for long runs; build the C++ core for normal
+      use. For long HORSE or CONOP runs, use a background process and log file rather than a short
+      foreground timeout.</li>
+  <li><strong>Missing method outputs.</strong> <code>run_all_methods.py</code> writes the five run
+      folders under <code>simulation/results/sim5/</code>; if only selected methods were run with
+      <code>--methods</code>, the other folders will not exist until those methods are run as well.</li>
+  <li><strong>Re-running overwrites outputs.</strong> Method runs overwrite files in their output folder;
+      <code>generate_simulation.py</code> overwrites the four files in the chosen data directory. Keep
+      separate output roots or copies if you need to preserve earlier results.</li>
+</ul>
+</section>
+
+<!-- ===================================================================== -->
+<section id="references">
+<h2>13. Method references</h2>
+<ul>
+  <li>Sadler, P. M., &amp; Cooper, R. A. (2003). Best-fit intervals and consensus sequences: comparison of
+      the resolving power of traditional biostratigraphy and computer-assisted correlation. In
+      <em>Quantitative Stratigraphic Correlation</em> (pp. 49&ndash;94).</li>
+  <li>Guex, J., Galster, F., &amp; Hammer, &Oslash;. (2016). <em>Discrete Biochronological Time Scales.</em>
+      Springer.</li>
+  <li>Chu, T., Huang, H., Fan, J., Deng, Y., Xu, T., Qian, C., Xue, K., Sheets, H. D., Stephenson, M. H.,
+      Shi, Y., &amp; Hou, X. (2025). HORSE: Harmonize regional and global stratigraphic records through
+      horizon sequencing. <em>Palaeogeography, Palaeoclimatology, Palaeoecology</em>, 670, 112976.</li>
+  <li>Alroy, J. (1994). Appearance event ordination: a new biochronologic method.
+      <em>Paleobiology</em>, 20(2), 191&ndash;207.</li>
+  <li>Agterberg, F. P., Gradstein, F. M., Cheng, Q., &amp; Liu, G. (2013). The RASC and CASC programs for
+      ranking, scaling and correlation of biostratigraphic events. <em>Computers &amp; Geosciences</em>,
+      54, 279&ndash;292.</li>
+</ul>
+</section>
+
+</main>
+</body>
+</html>

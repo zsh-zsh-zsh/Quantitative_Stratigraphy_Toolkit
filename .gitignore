@@ -1,0 +1,49 @@
+# Local run outputs and logs
+results/
+logs/
+simulation/results/
+simulation/logs/
+*.log
+
+# Python and native build artifacts
+__pycache__/
+*.py[cod]
+*.so
+*.dll
+*.dylib
+*.o
+*.obj
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# R session files and generated figures
+.Rhistory
+.RData
+.RDataTmp
+Rplots.pdf
+
+# Personal credentials and keys (never upload)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+*.token
+id_rsa*
+id_ed25519*
+.git-credentials
+.netrc
+**/secrets/
+**/secrets.*
+credentials*.json
+service-account*.json
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
